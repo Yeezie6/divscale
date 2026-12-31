@@ -560,9 +560,9 @@
       font-weight: 700;
       color: #fff;
     }
-    .b-head { background: #64748b; display: flex; align-items: center; justify-content: center; }
-    .b-med  { background: #0284c7; display: flex; align-items: center; justify-content: center; }
-    .b-tail { background: #059669; display: flex; align-items: center; justify-content: center; }
+    .b-head { background: #64748b; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+    .b-med  { background: #0284c7; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+    .b-tail { background: #059669; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
 
     footer {
       text-align: center;
@@ -1151,11 +1151,12 @@ function renderStaticVisuals() {
   ];
   const barHtml = (b, tot) => {
     if (!tot) return "";
-    const ph = (b.head / tot * 100).toFixed(1), pm = (b.medium / tot * 100).toFixed(1), pt = (b.tail / tot * 100).toFixed(1);
+    const ph = +(b.head / tot * 100).toFixed(1), pm = +(b.medium / tot * 100).toFixed(1), pt = +(b.tail / tot * 100).toFixed(1);
+    const lbl = (name, p) => p >= 16 ? `${name} ${p.toFixed(1)}%` : (p >= 9 ? `${p.toFixed(1)}%` : "");
     return `<div class="sbar">
-      <div class="b-head" style="width:${ph}%">${ph >= 9.5 ? t("head_s") + " " + ph + "%" : ""}</div>
-      <div class="b-med"  style="width:${pm}%">${pm >= 9.5 ? t("med_s")  + " " + pm + "%" : ""}</div>
-      <div class="b-tail" style="width:${pt}%">${pt >= 9.5 ? t("tail_s") + " " + pt + "%" : ""}</div>
+      <div class="b-head" style="width:${ph}%">${lbl(t("head_s"), ph)}</div>
+      <div class="b-med"  style="width:${pm}%">${lbl(t("med_s"),  pm)}</div>
+      <div class="b-tail" style="width:${pt}%">${lbl(t("tail_s"), pt)}</div>
     </div>`;
   };
   distWrap.innerHTML = poolMeta.map(pm => {
@@ -1222,7 +1223,7 @@ const TRACK_SPECS = [
       badge: "实验线 3 · 10k 纯人手过猛倾斜反例（已结训 + 闭环出分）",
       title: "激进 5× 倾斜 (ε=0.15, R=3) vs 均匀基线：为什么力度不能越大越好？",
       desc: "已完整训练至 100k 步并完成 RoboCasa-GR1 闭环评测（EEF 65.8% / Joint 65.2%）。清晰展示了过度加大多样性倾斜力度时的有效样本量（ESS）退化边界。",
-      expName: "激进 5× 倾斜 (ε=0.15)", baseName: "均匀 10k 基线",
+      expName: "激进 5×", baseName: "均匀基线",
       note: "<strong>一句话读图：</strong>把倾斜上限放大到 5× 后，虽然在 <code>ValSet-A</code> 上把长尾误差硬压到了比头部还低（0.05275 &lt; 0.05331），但有效样本量被过度压缩，导致自然分布误差反而升高 +1.19%，且 RoboCasa-GR1 闭环落到 65.8%。与实验线 1 的温和档（ε=0.03）形成正反对照，证明<strong>采样强度存在明确最优甜点</strong>。",
       noteCls: "n-rose",
     },
@@ -1230,7 +1231,7 @@ const TRACK_SPECS = [
       badge: "Track 3 · 10k Pure-Ego Over-Tilting Counter-Example (Done + Closed-Loop)",
       title: "Aggressive 5× Tilt (ε=0.15, R=3) vs Uniform: Why Stronger Isn't Better",
       desc: "Completed to 100k steps with RoboCasa-GR1 closed-loop score (65.8% EEF / 65.2% Joint). Demonstrates the ESS compression failure mode under overly aggressive tilting.",
-      expName: "Aggressive 5× (ε=0.15)", baseName: "Uniform 10k",
+      expName: "5× Tilt", baseName: "Uniform",
       note: "<strong>Quick takeaway:</strong> Pushing tilt ratio to 5× drives Tail error below Head error on ValSet-A (0.05275 &lt; 0.05331), yet over-compresses Effective Sample Size—causing a +1.19% natural-distribution tax and 65.8% closed-loop score. Contrasting this against Track 1 (ε=0.03) proves gentle KL regularization is essential.",
       noteCls: "n-rose",
     },
@@ -1320,9 +1321,9 @@ function renderTrack(spec) {
     if (eh !== null && et !== null && bh !== null && bt !== null) {
       htCell = `H ${fmtDelta(eh, bh, mKey)} · T ${fmtDelta(et, bt, mKey)}`;
     } else if (eh !== null && et !== null) {
-      htCell = `${copy.expName}: ${fmtVal(eh, mKey)} / <b>${fmtVal(et, mKey)}</b>`;
+      htCell = `H ${fmtVal(eh, mKey)} / T <b>${fmtVal(et, mKey)}</b>`;
     } else if (bh !== null && bt !== null) {
-      htCell = `${copy.baseName}: ${fmtVal(bh, mKey)} / <b>${fmtVal(bt, mKey)}</b>`;
+      htCell = `${copy.baseName}: H ${fmtVal(bh, mKey)} / T <b>${fmtVal(bt, mKey)}</b>`;
     }
     return `<tr>
       <td><strong>${fmtStep(s)}</strong></td>
