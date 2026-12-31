@@ -535,9 +535,10 @@
       color: var(--text2);
       font-weight: 700;
       text-align: left;
-      padding: 9px 11px;
+      padding: 9px 10px;
       border-bottom: 1px solid var(--border);
-      white-space: nowrap;
+      white-space: normal;
+      line-height: 1.35;
     }
     tbody td {
       padding: 8px 11px;
@@ -611,7 +612,7 @@
     <!-- Hero -->
     <section class="hero">
       <div class="hero-eyebrow" data-i18n="hero_eyebrow">具身大模型多尺度数据策展 · 公开实验看板</div>
-      <h1><span class="grad">DivScale</span>：<span data-i18n="hero_title">面向具身大模型的多尺度数据策展与评测看板</span></h1>
+      <h1><span class="grad">DivScale</span><span data-i18n="hero_title">：面向具身大模型的多尺度数据策展与评测看板</span></h1>
       <p class="hero-sub" data-i18n="hero_sub">
         并不是每一小时预训练数据都同等有效。我们将多源具身数据策展拆解为<strong>宏观人机课程</strong>、<strong>温和动态多样性采样</strong>与<strong>集内正交质量筛选</strong>三个解耦层级，避免高频动作重复刷爆与全局质量误删复杂技能，并通过 <strong>RoboCasa-GR1 闭环实测</strong>与<strong>三套互补验证集</strong>持续追踪实验进展。
       </p>
@@ -807,7 +808,8 @@ const I18N = {
     nav_ess: "过猛倾斜反例",
     nav_paper: "ICML 2027 论文版 &#8599;",
     hero_eyebrow: "具身大模型多尺度数据策展 · 公开实验看板",
-    hero_title: "面向具身大模型的多尺度数据策展与评测看板",
+    hero_title: "：面向具身大模型的多尺度数据策展与评测看板",
+    page_title: "DivScale：面向具身大模型的多尺度数据策展与评测看板",
     hero_sub: "并不是每一小时预训练数据都同等有效。我们将多源具身数据策展拆解为<strong>宏观人机课程</strong>、<strong>温和动态多样性采样</strong>与<strong>集内正交质量筛选</strong>三个解耦层级，避免高频动作重复刷爆与全局质量误删复杂技能，并通过 <strong>RoboCasa-GR1 闭环实测</strong>与<strong>三套互补验证集</strong>持续追踪实验进展。",
     hero_cta_paper: "阅读 ICML 2027 中文论文版 &#8599;",
     hero_cta_exp: "查看 RoboCasa-GR1 最新闭环实测 &#8595;",
@@ -896,7 +898,8 @@ const I18N = {
     nav_ess: "Over-Tilt Case",
     nav_paper: "ICML 2027 Paper &#8599;",
     hero_eyebrow: "Embodied Data Curation · Public Experiment Dashboard",
-    hero_title: "Multi-Scale Data Curation & Evaluation Dashboard for Embodied Foundation Models",
+    hero_title: ": Multi-Scale Data Curation & Evaluation Dashboard for Embodied Foundation Models",
+    page_title: "DivScale: Multi-Scale Data Curation & Evaluation Dashboard",
     hero_sub: "Not all pre-training hours scale equally. DivScale decouples multi-source curation into <strong>Macro Ego-to-Robot Curriculum</strong>, <strong>Gentle Dynamic Diversity Sampling</strong>, and <strong>Intra-Episode Orthogonal Quality Reweighting</strong>—tracked via <strong>RoboCasa-GR1 closed-loop benchmarks</strong> and <strong>three complementary validation suites</strong>.",
     hero_cta_paper: "Read ICML 2027 Paper Draft &#8599;",
     hero_cta_exp: "Explore RoboCasa-GR1 Closed-Loop Results &#8595;",
@@ -1150,9 +1153,9 @@ function renderStaticVisuals() {
     if (!tot) return "";
     const ph = (b.head / tot * 100).toFixed(1), pm = (b.medium / tot * 100).toFixed(1), pt = (b.tail / tot * 100).toFixed(1);
     return `<div class="sbar">
-      <div class="b-head" style="width:${ph}%">${ph >= 12 ? t("head_s") + " " + ph + "%" : ""}</div>
-      <div class="b-med"  style="width:${pm}%">${pm >= 12 ? t("med_s")  + " " + pm + "%" : ""}</div>
-      <div class="b-tail" style="width:${pt}%">${pt >= 12 ? t("tail_s") + " " + pt + "%" : ""}</div>
+      <div class="b-head" style="width:${ph}%">${ph >= 9.5 ? t("head_s") + " " + ph + "%" : ""}</div>
+      <div class="b-med"  style="width:${pm}%">${pm >= 9.5 ? t("med_s")  + " " + pm + "%" : ""}</div>
+      <div class="b-tail" style="width:${pt}%">${pt >= 9.5 ? t("tail_s") + " " + pt + "%" : ""}</div>
     </div>`;
   };
   distWrap.innerHTML = poolMeta.map(pm => {
@@ -1509,6 +1512,7 @@ function renderTrack(spec) {
 function applyLang(lang) {
   LANG = lang;
   document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  if (I18N[lang].page_title) document.title = I18N[lang].page_title;
   document.getElementById("btnZh").classList.toggle("active", lang === "zh");
   document.getElementById("btnEn").classList.toggle("active", lang === "en");
   document.querySelectorAll("[data-i18n]").forEach(node => {
